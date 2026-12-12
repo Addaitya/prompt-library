@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Prompt Library</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="search">
+      <img src="icons/search.svg" alt="" />
+      <input
+        id="search"
+        type="search"
+        placeholder="Search prompts"
+        aria-label="Search prompts"
+      />
+    </div>
+
+    <header class="header">
+      <h1>Prompt Library</h1>
+      <div class="header-actions">
+        <button id="add-button" class="icon-button" type="button" aria-label="Add prompt">
+          <img src="icons/plus.svg" alt="" />
+        </button>
+        <button id="sort-button" class="icon-button" type="button" aria-label="Sort prompts" aria-expanded="false" aria-controls="sort-menu">
+          <img src="icons/ellipsis.svg" alt="" />
+        </button>
+      </div>
+      <div id="sort-menu" class="sort-menu" hidden>
+        <button id="sort-direction" class="icon-button" type="button" aria-label="Sort descending">
+          <img id="sort-direction-icon" src="icons/arrow-down.svg" alt="" />
+        </button>
+        <p class="sort-label">Sort by</p>
+        <button class="sort-option" type="button" data-field="lastAccessedAt">Last accessed</button>
+        <button class="sort-option" type="button" data-field="createdAt">Created</button>
+        <button class="sort-option" type="button" data-field="updatedAt">Updated</button>
+      </div>
+    </header>
+
+    <form id="add-form" class="prompt-form" hidden>
+      <div class="form-top">
+        <span>New prompt</span>
+        <button id="close-add" class="icon-button" type="button" aria-label="Close">
+          <img src="icons/x.svg" alt="" />
+        </button>
+      </div>
+      <label>
+        <span>Title</span>
+        <input id="add-title" type="text" name="title" required />
+      </label>
+      <label>
+        <span>Prompt</span>
+        <textarea id="add-body" name="body" required></textarea>
+      </label>
+      <p id="add-error" class="error" role="alert"></p>
+      <button type="submit">Save</button>
+    </form>
+
+    <p id="empty-state" class="empty-state" hidden>No prompts yet.</p>
+    <ul id="prompt-list" class="prompt-list"></ul>
+    <p id="copy-notice" class="copy-notice" role="status" hidden>copied</p>
+
+    <script src="config.js"></script>
+    <script src="storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

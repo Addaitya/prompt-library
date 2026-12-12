@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit prompt</title>
+    <link rel="stylesheet" href="edit.css" />
+  </head>
+  <body>
+    <p id="missing" hidden>This prompt no longer exists.</p>
+    <form id="edit-form">
+      <h1>Edit prompt</h1>
+      <label>
+        <span>Title</span>
+        <input id="title" type="text" name="title" required />
+      </label>
+      <label>
+        <span>Prompt</span>
+        <textarea id="body" name="body" required></textarea>
+      </label>
+      <p id="edit-error" class="error" role="alert"></p>
+      <div class="edit-actions">
+        <button type="submit">Save</button>
+        <button id="cancel" type="button">Cancel</button>
+      </div>
+    </form>
+    <script src="config.js"></script>
+    <script src="storage.js"></script>
+    <script src="edit.js"></script>
+  </body>
+</html>
