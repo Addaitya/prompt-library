@@ -4,6 +4,8 @@ const PROMPT_LIBRARY_CONFIG = {
   maxBodyWords: 1024,
   maxTitleChars: 200,
   previewWordCount: 10,
+  snippetContextWords: 5,
+  searchDebounceMs: 300,
   defaultSortField: "lastAccessedAt",
   defaultSortDirection: "desc",
   storageKeys: {

@@ -11,7 +11,11 @@ const sortDirectionIcon = document.getElementById("sort-direction-icon");
 const promptList = document.getElementById("prompt-list");
 const emptyState = document.getElementById("empty-state");
 const copyNotice = document.getElementById("copy-notice");
+const searchInput = document.getElementById("search");
+const clearSearch = document.getElementById("clear-search");
 let copyNoticeTimer = null;
+let searchTimer = null;
+let loadedPrompts = [];
 
 let currentSort = {
   field: PROMPT_LIBRARY_CONFIG.defaultSortField,
@@ -40,7 +44,27 @@ function renderSort(sort) {
   }
 }
 
-function renderList(prompts) {
+function appendHighlighted(parent, text, matches) {
+  const sorted = [...matches].sort((a, b) => a.start - b.start || a.end - b.end);
+  let cursor = 0;
+  for (const hit of sorted) {
+    const start = Math.max(hit.start, cursor);
+    if (start > cursor) {
+      parent.append(document.createTextNode(text.slice(cursor, start)));
+    }
+    if (hit.end > start) {
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(start, hit.end);
+      parent.append(mark);
+      cursor = hit.end;
+    }
+  }
+  if (cursor < text.length) {
+    parent.append(document.createTextNode(text.slice(cursor)));
+  }
+}
+
+function renderList(prompts, highlight) {
   promptList.replaceChildren();
   emptyState.hidden = prompts.length > 0;
 
@@ -55,7 +79,11 @@ function renderList(prompts) {
 
     const title = document.createElement("h2");
     title.className = "card-title";
-    title.textContent = prompt.title;
+    if (highlight) {
+      appendHighlighted(title, prompt.title, prompt.titleMatches);
+    } else {
+      title.textContent = prompt.title;
+    }
 
     const actions = document.createElement("div");
     actions.className = "card-actions";
@@ -87,7 +115,20 @@ function renderList(prompts) {
 
     const preview = document.createElement("p");
     preview.className = "card-preview";
-    preview.textContent = previewText(prompt.body);
+    const parts = highlight
+      ? snippetParts(prompt.body, prompt.bodyMatches, PROMPT_LIBRARY_CONFIG.snippetContextWords)
+      : [];
+    if (parts.length > 0) {
+      for (const part of parts) {
+        if (part.kind === "ellipsis") {
+          preview.append(document.createTextNode(part.text));
+        } else {
+          appendHighlighted(preview, part.text, part.matches);
+        }
+      }
+    } else {
+      preview.textContent = previewText(prompt.body);
+    }
 
     item.append(titleRow, preview);
     promptList.append(item);
@@ -99,10 +140,53 @@ function closeSortMenu() {
   sortButton.setAttribute("aria-expanded", "false");
 }
 
+function setSortEnabled(enabled) {
+  sortButton.disabled = !enabled;
+  if (!enabled) {
+    closeSortMenu();
+  }
+}
+
+function renderCurrent() {
+  const query = searchInput.value.trim();
+  clearSearch.hidden = searchInput.value.length === 0;
+  setSortEnabled(query.length === 0);
+
+  if (!query) {
+    emptyState.textContent = "No prompts yet.";
+    renderList(sortPrompts(loadedPrompts, currentSort), false);
+    return;
+  }
+
+  if (loadedPrompts.length === 0) {
+    emptyState.textContent = "No prompts yet.";
+    emptyState.hidden = false;
+    promptList.replaceChildren();
+    return;
+  }
+
+  const result = searchPrompts(loadedPrompts, searchInput.value);
+  if (result.hits.length === 0) {
+    emptyState.textContent = "No matching prompts.";
+    emptyState.hidden = false;
+    promptList.replaceChildren();
+    return;
+  }
+
+  const byId = new Map(loadedPrompts.map((prompt) => [prompt.promptId, prompt]));
+  const ordered = result.hits.map((hit) => ({
+    ...byId.get(hit.id),
+    titleMatches: hit.titleMatches,
+    bodyMatches: hit.bodyMatches,
+  }));
+  renderList(ordered, true);
+}
+
 async function refresh() {
   const [prompts, sort] = await Promise.all([getPrompts(), getSort()]);
+  loadedPrompts = prompts;
   renderSort(sort);
-  renderList(sortPrompts(prompts, sort));
+  renderCurrent();
 }
 
 function openAddForm() {
@@ -136,8 +220,29 @@ addForm.addEventListener("submit", async (event) => {
 });
 
 sortButton.addEventListener("click", () => {
+  if (sortButton.disabled) {
+    return;
+  }
   sortMenu.hidden = !sortMenu.hidden;
   sortButton.setAttribute("aria-expanded", sortMenu.hidden ? "false" : "true");
+});
+
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  if (!searchInput.value.trim()) {
+    renderCurrent();
+    return;
+  }
+  clearSearch.hidden = searchInput.value.length === 0;
+  setSortEnabled(false);
+  searchTimer = setTimeout(renderCurrent, PROMPT_LIBRARY_CONFIG.searchDebounceMs);
+});
+
+clearSearch.addEventListener("click", () => {
+  searchInput.value = "";
+  clearTimeout(searchTimer);
+  renderCurrent();
+  searchInput.focus();
 });
 
 sortDirection.addEventListener("click", async () => {

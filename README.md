@@ -25,8 +25,7 @@ The Prompt Library icon appears in the toolbar. Pin it if you do not see it.
 - **Edit.** Click the pencil. Save or cancel in the window that opens.
 - **Delete.** Click the trash icon and confirm.
 - **Sort.** Click the three dots. Choose Created, Last accessed, or Updated, and use the arrow to switch between descending and ascending. The default is last accessed, newest first. Copying a prompt counts as access. The menu closes after you choose.
-
-The search field is visible and does not filter prompts yet.
+- **Search.** Type in the search field. The list updates about 300 ms after you stop typing. Every word must appear in the title or the prompt. A match in the title is highlighted there, and that card is listed before a body-only match. Each match in the prompt is shown with five words on either side and highlighted. If the match is only in the title, the card still shows the first 10 words. Clear the field, or click the cross, to restore the sorted list. The sort button stays visible and does nothing while a search is active. No matches shows “No matching prompts.”
 
 You can store up to 500 prompts. Each prompt can be up to 1,024 words and 10,240 characters.
 
