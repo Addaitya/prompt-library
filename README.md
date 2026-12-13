@@ -4,6 +4,8 @@ A Chrome extension that stores prompts on your computer and copies one with a cl
 
 Prompts stay in `chrome.storage.local` in this browser. The extension does not send them anywhere, and it does not need an account or an API key.
 
+Privacy policy: [https://addaitya.github.io/prompt-library/privacy.html](https://addaitya.github.io/prompt-library/privacy.html)
+
 ## Requirements
 
 - Chrome or Edge with Manifest V3
